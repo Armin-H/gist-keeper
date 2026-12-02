@@ -26,6 +26,16 @@ def test_note_is_saved(session: Session) -> None:
     assert saved.created_at is not None
 
 
+def test_outer_whitespace_is_trimmed(session: Session) -> None:
+    note = create_note(session, "\n  first line\n  second line \n\t")
+    session.expire_all()
+
+    saved = session.get(Note, note.id)
+
+    assert saved is not None
+    assert saved.content == "first line\n  second line"
+
+
 @pytest.mark.parametrize("content", ["", "   ", "\n\t"])
 def test_empty_content_is_rejected(session: Session, content: str) -> None:
     with pytest.raises(ValueError):

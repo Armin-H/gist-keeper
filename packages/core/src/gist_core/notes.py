@@ -4,7 +4,10 @@ from gist_core.models import Note
 
 
 def create_note(session: Session, content: str) -> Note:
-    if not content.strip():
+
+    content = content.strip()
+
+    if not content:
         raise ValueError("Note content must not be empty")
 
     note = Note(content=content)
