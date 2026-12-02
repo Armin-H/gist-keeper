@@ -55,3 +55,26 @@ def test_missing_content_is_rejected(client: TestClient) -> None:
     response = client.post("/notes", json={})
 
     assert response.status_code == 422
+
+
+def test_note_without_tags_has_no_tags(client: TestClient) -> None:
+    response = client.post("/notes", json={"content": "AEST is UTC+10"})
+
+    assert response.status_code == 201
+    assert response.json()["tags"] == []
+
+
+def test_note_tags_are_returned_normalised(client: TestClient) -> None:
+    response = client.post(
+        "/notes",
+        json={"content": "A CTE is a named subquery", "tags": [" SQL", "dbt", "DBT"]},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["tags"] == [{"name": "sql"}, {"name": "dbt"}]
+
+
+def test_tags_must_be_a_list(client: TestClient) -> None:
+    response = client.post("/notes", json={"content": "AEST is UTC+10", "tags": "dbt"})
+
+    assert response.status_code == 422
