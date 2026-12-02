@@ -69,3 +69,12 @@ def test_migrated_tags_reject_unnormalised_name(migrated_db: Path, name: str) ->
             ),
             {"name": name},
         )
+
+
+def test_note_tags_reject_unknown_note_and_tag(migrated_db: Path) -> None:
+    engine = create_db_engine(migrated_db)
+
+    with pytest.raises(IntegrityError), engine.begin() as connection:
+        connection.execute(
+            text("INSERT INTO note_tags (note_id, tag_id) VALUES ('1', '2')")
+        )

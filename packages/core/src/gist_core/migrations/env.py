@@ -31,6 +31,11 @@ def run_migrations_online() -> None:
     connectable = create_db_engine(config.attributes.get("path"))
 
     with connectable.connect() as connection:
+        # Batch mode rebuilds tables by copy-and-drop, which foreign keys would
+        # block. The pragma only takes effect outside a transaction, so commit.
+        connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
+        connection.commit()
+
         context.configure(
             connection=connection, target_metadata=target_metadata, render_as_batch=True
         )
