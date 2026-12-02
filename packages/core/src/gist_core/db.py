@@ -16,8 +16,12 @@ def create_db_engine(path: Path | None = None) -> Engine:
     return create_engine(f"sqlite:///{path}")
 
 
-def upgrade_db(path: Path | None = None) -> None:
+def alembic_config(path: Path | None = None) -> Config:
     config = Config()
     config.set_main_option("script_location", str(Path(__file__).parent / "migrations"))
     config.attributes["path"] = path
-    command.upgrade(config, "head")
+    return config
+
+
+def upgrade_db(path: Path | None = None) -> None:
+    command.upgrade(alembic_config(path), "head")
