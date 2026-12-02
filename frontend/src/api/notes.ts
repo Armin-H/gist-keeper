@@ -1,11 +1,17 @@
-// Mirrors the API's NoteCreate / NoteRead models.
+// Mirrors the API's NoteCreate / TagRead / NoteRead models.
 export type NoteCreate = {
   content: string
+  tags?: string[]
+}
+
+export type Tag = {
+  name: string
 }
 
 export type Note = {
   id: string
   content: string
+  tags: Tag[]
 }
 
 export async function createNote(note: NoteCreate): Promise<Note> {

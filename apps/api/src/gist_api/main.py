@@ -7,12 +7,13 @@ import uvicorn
 from fastapi import Depends, FastAPI, Request
 from gist_core.db import create_db_engine, upgrade_db
 from gist_core.notes import create_note
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session, sessionmaker
 
 
 class NoteCreate(BaseModel):
     content: str
+    tags: list[str] = Field(default_factory=list)
 
     @field_validator("content")
     @classmethod
@@ -22,11 +23,18 @@ class NoteCreate(BaseModel):
         return content
 
 
+class TagRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str
+
+
 class NoteRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
     content: str
+    tags: list[TagRead]
 
 
 @asynccontextmanager
@@ -50,7 +58,7 @@ def get_session(request: Request) -> Iterator[Session]:
 def post_note(
     body: NoteCreate, session: Annotated[Session, Depends(get_session)]
 ) -> NoteRead:
-    note = create_note(session, body.content)
+    note = create_note(session, body.content, body.tags)
     return NoteRead.model_validate(note)
 
 
