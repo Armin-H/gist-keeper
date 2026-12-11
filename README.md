@@ -10,6 +10,7 @@ A personal app for quickly capturing what I learn, so I don't forget it.
 ## Setup
 
 ```sh
+cp .env.example .env
 uv sync --all-packages
 cd frontend && npm install
 ```
@@ -19,7 +20,7 @@ cd frontend && npm install
 In two terminals:
 
 ```sh
-uv run gist-api          # API on http://127.0.0.1:8000
+uv run gist-api          # API on http://127.0.0.1:$API_PORT (default 8000)
 ```
 
 ```sh
