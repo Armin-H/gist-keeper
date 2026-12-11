@@ -1,9 +1,11 @@
+import os
 import uuid
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
 import uvicorn
+from dotenv import find_dotenv, load_dotenv
 from fastapi import Depends, FastAPI, Request
 from gist_core.db import create_db_engine, upgrade_db
 from gist_core.notes import create_note
@@ -63,4 +65,6 @@ def post_note(
 
 
 def run() -> None:
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    load_dotenv(find_dotenv(usecwd=True))
+    port = int(os.getenv("API_PORT", "8000"))
+    uvicorn.run(app, host="127.0.0.1", port=port)
