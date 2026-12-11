@@ -3,12 +3,17 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+from platformdirs import user_data_path
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.engine.interfaces import DBAPIConnection
 
 
 def database_path() -> Path:
-    return Path(os.environ["LOCALAPPDATA"]) / "GistKeeper" / "gist-keeper.db"
+    db_path = os.getenv("DB_PATH")
+    if db_path:
+        return Path(db_path)
+
+    return user_data_path("GistKeeper", appauthor=False) / "gist-keeper.db"
 
 
 def enable_foreign_keys(dbapi_connection: DBAPIConnection, _: object) -> None:
